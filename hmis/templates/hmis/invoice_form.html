@@ -1,0 +1,1 @@
+{% extends 'hmis/base.html' %}{% block content %}<h2>Create Invoice</h2><div class="card shadow"><div class="card-body"><form method="post">{% csrf_token %}<p><strong>Patient:</strong> {{ visit.patient.full_name }}</p><button class="btn btn-primary">Create Invoice</button></form></div></div>{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'hmis/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-person-vcard"></i> {{ staff.full_name }}</h2>
+    <span class="badge bg-info fs-6">{{ staff.get_role_display }}</span>
+</div>
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow mb-3">
+            <div class="card-header bg-primary text-white"><strong>Staff Information</strong></div>
+            <div class="card-body">
+                <p><strong>Staff ID:</strong> {{ staff.staff_id }}</p>
+                <p><strong>Name:</strong> {{ staff.full_name }}</p>
+                <p><strong>Role:</strong> {{ staff.get_role_display }}</p>
+                <p><strong>Department:</strong> {{ staff.department.name|default:"N/A" }}</p>
+                <p><strong>Email:</strong> {{ staff.email|default:"N/A" }}</p>
+                <p><strong>Phone:</strong> {{ staff.phone|default:"N/A" }}</p>
+                <p><strong>Date Joined:</strong> {{ staff.date_joined }}</p>
+                <p><strong>Type:</strong> {{ staff.get_employment_type_display }}</p>
+                <p><strong>Qualification:</strong> {{ staff.qualification|default:"N/A" }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card shadow mb-3">
+            <div class="card-header bg-light"><strong>Recent Attendance</strong></div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead><tr><th>Date</th><th>Status</th><th>Time In</th><th>Time Out</th></tr></thead>
+                    <tbody>
+                    {% for a in attendance %}
+                    <tr>
+                        <td>{{ a.date }}</td>
+                        <td>{{ a.get_status_display }}</td>
+                        <td>{{ a.time_in|default:"-" }}</td>
+                        <td>{{ a.time_out|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-muted">No attendance records.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card shadow">
+            <div class="card-header bg-light"><strong>Leave History</strong></div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead><tr><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Status</th></tr></thead>
+                    <tbody>
+                    {% for l in leaves %}
+                    <tr>
+                        <td>{{ l.get_leave_type_display }}</td>
+                        <td>{{ l.start_date }}</td>
+                        <td>{{ l.end_date }}</td>
+                        <td>{{ l.days }}</td>
+                        <td><span class="badge bg-{% if l.status == 'approved' %}success{% elif l.status == 'rejected' %}danger{% else %}warning{% endif %}">{{ l.status }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-muted">No leave records.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

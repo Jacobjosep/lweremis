@@ -1,0 +1,338 @@
+{% extends 'hmis/base.html' %}
+{% block content %}
+
+<!-- Welcome Banner -->
+<div class="alert alert-primary d-flex align-items-center shadow-sm mb-4" role="alert">
+    <i class="bi bi-hospital-fill me-3" style="font-size: 2rem;"></i>
+    <div>
+        <h5 class="mb-1">Lwere Referral Hospital - Health Management Information System</h5>
+        <small class="mb-0">Cap Anamur / German Emergency Doctors | Nuba Mountains, South Kordofan, Sudan</small>
+    </div>
+    <span class="ms-auto text-end">
+        <small class="d-block">Today: {{ today|date:"l, d F Y" }}</small>
+    </span>
+</div>
+
+<!-- Quick Stats Row 1 -->
+<div class="row mb-4">
+    <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+        <div class="card border-primary shadow h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-people-fill text-primary" style="font-size: 2rem;"></i>
+                <h3 class="mt-2 mb-0 text-primary">{{ total_patients }}</h3>
+                <small class="text-muted">Total Patients</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+        <div class="card border-success shadow h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-calendar-check-fill text-success" style="font-size: 2rem;"></i>
+                <h3 class="mt-2 mb-0 text-success">{{ today_visits }}</h3>
+                <small class="text-muted">Today's Visits</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+        <div class="card border-info shadow h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-clipboard2-pulse text-info" style="font-size: 2rem;"></i>
+                <h3 class="mt-2 mb-0 text-info">{{ today_opd }}</h3>
+                <small class="text-muted">Today OPD</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+        <div class="card border-danger shadow h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size: 2rem;"></i>
+                <h3 class="mt-2 mb-0 text-danger">{{ today_emergency }}</h3>
+                <small class="text-muted">Today Emergency</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+        <div class="card border-warning shadow h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-hospital text-warning" style="font-size: 2rem;"></i>
+                <h3 class="mt-2 mb-0 text-warning">{{ admitted_patients }}</h3>
+                <small class="text-muted">Admitted Patients</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+        <div class="card border-dark shadow h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-cash-stack text-dark" style="font-size: 2rem;"></i>
+                <h6 class="mt-2 mb-0">{{ today_revenue|floatformat:0 }} SDG</h6>
+                <small class="text-muted">Today Revenue</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats Row 2 -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card bg-light shadow h-100">
+            <div class="card-body d-flex align-items-center">
+                <i class="bi bi-calendar-week text-primary me-3" style="font-size: 2rem;"></i>
+                <div>
+                    <h5 class="mb-0">{{ week_visits }}</h5>
+                    <small class="text-muted">Visits This Week</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card bg-light shadow h-100">
+            <div class="card-body d-flex align-items-center">
+                <i class="bi bi-calendar-month text-success me-3" style="font-size: 2rem;"></i>
+                <div>
+                    <h5 class="mb-0">{{ month_visits }}</h5>
+                    <small class="text-muted">Visits This Month</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card bg-light shadow h-100">
+            <div class="card-body d-flex align-items-center">
+                <i class="bi bi-droplet text-danger me-3" style="font-size: 2rem;"></i>
+                <div>
+                    <h5 class="mb-0">{{ pending_lab }}</h5>
+                    <small class="text-muted">Pending Lab Tests</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card bg-light shadow h-100">
+            <div class="card-body d-flex align-items-center">
+                <i class="bi bi-box-seam text-warning me-3" style="font-size: 2rem;"></i>
+                <div>
+                    <h5 class="mb-0">{{ low_stock }}</h5>
+                    <small class="text-muted">Low Stock Items</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Row -->
+<div class="row">
+    <!-- Recent Visits -->
+    <div class="col-xl-8 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clock-history text-primary"></i> Recent Patient Visits</h5>
+                <a href="{% url 'visit_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle"></i> New Visit</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Time</th>
+                                <th>Patient ID</th>
+                                <th>Patient Name</th>
+                                <th>Type</th>
+                                <th>Diagnosis</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for visit in recent_visits %}
+                        <tr>
+                            <td><small>{{ visit.visit_date|date:"H:i" }}</small></td>
+                            <td><code>{{ visit.patient.patient_id }}</code></td>
+                            <td>{{ visit.patient.first_name }} {{ visit.patient.last_name }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if visit.visit_type == 'emergency' %}bg-danger
+                                    {% elif visit.visit_type == 'inpatient' %}bg-warning text-dark
+                                    {% elif visit.visit_type == 'maternity' %}bg-info text-dark
+                                    {% elif visit.visit_type == 'referral_in' or visit.visit_type == 'referral_out' %}bg-dark
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ visit.get_visit_type_display }}
+                                </span>
+                            </td>
+                            <td><small>{{ visit.diagnosis|default:"<span class='text-muted'>Pending</span>" }}</small></td>
+                            <td>
+                                {% if visit.is_discharged %}
+                                    <span class="badge bg-success">Discharged</span>
+                                {% elif visit.is_referred %}
+                                    <span class="badge bg-warning text-dark">Referred</span>
+                                {% else %}
+                                    <span class="badge bg-primary">Active</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'visit_detail' visit.pk %}" class="btn btn-sm btn-outline-primary" title="View Details">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'visit_pdf' visit.pk %}" class="btn btn-sm btn-outline-secondary" title="Download PDF">
+                                    <i class="bi bi-file-pdf"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+                                <p class="mt-2">No visits recorded yet.</p>
+                                <a href="{% url 'visit_create' %}" class="btn btn-primary btn-sm">Record First Visit</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Sidebar -->
+    <div class="col-xl-4">
+        <!-- Stock Alerts -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle-fill"></i> Stock Alerts</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if stock_alerts %}
+                <div class="list-group list-group-flush">
+                    {% for item in stock_alerts %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ item.name }}</strong><br>
+                            <small class="text-muted">{{ item.get_drug_form_display }} | Expiry: {{ item.expiry_date|default:"N/A" }}</small>
+                        </div>
+                        <span class="badge bg-danger rounded-pill fs-6">{{ item.current_stock }} {{ item.unit }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-success">
+                    <i class="bi bi-check-circle-fill" style="font-size: 2rem;"></i>
+                    <p class="mt-2 mb-0">All stock levels are adequate.</p>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-white text-center">
+                <a href="{% url 'pharmacy_list' %}" class="btn btn-outline-danger btn-sm">View Pharmacy</a>
+                <a href="{% url 'purchase_order_create' %}" class="btn btn-outline-primary btn-sm">Order Stock</a>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-link-45deg"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'patient_create' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-person-plus-fill text-primary me-2"></i> Register New Patient
+                    </a>
+                    <a href="{% url 'visit_create' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-clipboard-plus text-success me-2"></i> Start New Visit
+                    </a>
+                    <a href="{% url 'dispensing_create' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-capsule text-info me-2"></i> Dispense Medication
+                    </a>
+                    <a href="{% url 'attendance_mark' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-calendar-check text-warning me-2"></i> Mark Attendance
+                    </a>
+                    <a href="{% url 'leave_apply' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-calendar-minus text-danger me-2"></i> Apply for Leave
+                    </a>
+                    <a href="{% url 'reports_dashboard' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-graph-up-arrow text-dark me-2"></i> View Reports
+                    </a>
+                    <a href="/admin/" class="list-group-item list-group-item-action" target="_blank">
+                        <i class="bi bi-gear-fill text-secondary me-2"></i> Admin Panel
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Module Overview -->
+        <div class="card shadow">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-grid-3x3-gap-fill"></i> System Modules</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-4 mb-3">
+                        <a href="{% url 'patient_list' %}" class="text-decoration-none">
+                            <i class="bi bi-people-fill text-primary" style="font-size: 1.5rem;"></i>
+                            <small class="d-block text-muted">Patients</small>
+                        </a>
+                    </div>
+                    <div class="col-4 mb-3">
+                        <a href="{% url 'pharmacy_list' %}" class="text-decoration-none">
+                            <i class="bi bi-capsule text-info" style="font-size: 1.5rem;"></i>
+                            <small class="d-block text-muted">Pharmacy</small>
+                        </a>
+                    </div>
+                    <div class="col-4 mb-3">
+                        <a href="{% url 'staff_list' %}" class="text-decoration-none">
+                            <i class="bi bi-person-badge text-success" style="font-size: 1.5rem;"></i>
+                            <small class="d-block text-muted">HR / Staff</small>
+                        </a>
+                    </div>
+                    <div class="col-4 mb-3">
+                        <a href="{% url 'stock_list' %}" class="text-decoration-none">
+                            <i class="bi bi-box-seam text-warning" style="font-size: 1.5rem;"></i>
+                            <small class="d-block text-muted">Inventory</small>
+                        </a>
+                    </div>
+                    <div class="col-4 mb-3">
+                        <a href="{% url 'invoice_list' %}" class="text-decoration-none">
+                            <i class="bi bi-receipt text-dark" style="font-size: 1.5rem;"></i>
+                            <small class="d-block text-muted">Billing</small>
+                        </a>
+                    </div>
+                    <div class="col-4 mb-3">
+                        <a href="{% url 'reports_dashboard' %}" class="text-decoration-none">
+                            <i class="bi bi-file-earmark-bar-graph text-danger" style="font-size: 1.5rem;"></i>
+                            <small class="d-block text-muted">Reports</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer Stats Bar -->
+<div class="row mt-3">
+    <div class="col-12">
+        <div class="card bg-dark text-white shadow">
+            <div class="card-body py-2">
+                <div class="row text-center">
+                    <div class="col-md-3 col-6">
+                        <small class="text-muted">System</small><br>
+                        <strong><i class="bi bi-database"></i> HMIS v1.0</strong>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <small class="text-muted">Timezone</small><br>
+                        <strong><i class="bi bi-clock"></i> Africa/Khartoum</strong>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <small class="text-muted">Server</small><br>
+                        <strong><i class="bi bi-hdd"></i> Local SQLite</strong>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <small class="text-muted">Powered by</small><br>
+                        <strong><i class="bi bi-lightning"></i> Teberian Tech Hub</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'hmis/base.html' %}
+{% block content %}
+<h2><i class="bi bi-file-text"></i> Purchase Order: {{ po.order_number }}</h2>
+<div class="card shadow">
+    <div class="card-body">
+        <p><strong>Supplier:</strong> {{ po.supplier.name }}</p>
+        <p><strong>Date:</strong> {{ po.order_date }}</p>
+        <p><strong>Status:</strong> <span class="badge bg-info">{{ po.get_status_display }}</span></p>
+        <p><strong>Total:</strong> {{ po.total_amount }} SDG</p>
+    </div>
+</div>
+{% endblock %}

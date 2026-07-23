@@ -1,0 +1,55 @@
+{% extends 'hmis/base.html' %}
+{% block content %}
+<h2><i class="bi bi-calendar-minus"></i> Leave Management</h2>
+<a href="{% url 'leave_apply' %}" class="btn btn-primary mb-3">Apply Leave</a>
+<div class="card shadow"><div class="card-body"><table class="table"><thead><tr><th>Staff</th><th>Type</th><th>From</th><th>To</th><th>Status</th></tr></thead><tbody>{% for l in leaves %}<tr><td>{{ l.staff.full_name }}</td><td>{{ l.get_leave_type_display }}</td><td>{{ l.start_date }}</td><td>{{ l.end_date }}</td><td>{{ l.status }}</td></tr>{% empty %}<tr><td colspan="5">No leave records.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}{% extends 'hmis/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-calendar-minus"></i> Leave Management</h2>
+    <a href="{% url 'leave_apply' %}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Apply for Leave</a>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        <table class="table table-striped table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Staff</th>
+                    <th>Department</th>
+                    <th>Leave Type</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Days</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for l in leaves %}
+            <tr>
+                <td><strong>{{ l.staff.full_name }}</strong><br><small class="text-muted">{{ l.staff.staff_id }}</small></td>
+                <td>{{ l.staff.department.name|default:"-" }}</td>
+                <td>{{ l.get_leave_type_display }}</td>
+                <td>{{ l.start_date }}</td>
+                <td>{{ l.end_date }}</td>
+                <td><span class="badge bg-dark">{{ l.days }}</span></td>
+                <td><small>{{ l.reason|truncatechars:40 }}</small></td>
+                <td>
+                    {% if l.status == 'approved' %}
+                    <span class="badge bg-success">Approved</span>
+                    {% elif l.status == 'rejected' %}
+                    <span class="badge bg-danger">Rejected</span>
+                    {% else %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" class="text-center text-muted py-3">No leave applications yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

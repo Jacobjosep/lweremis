@@ -1,0 +1,11 @@
+{% extends 'hmis/base.html' %}
+{% block content %}
+<h2><i class="bi bi-graph-up-arrow"></i> Reports Dashboard</h2>
+<div class="row">
+    <div class="col-md-3"><div class="card bg-primary text-white"><div class="card-body text-center"><h4>{{ today_opd }}</h4><small>Today OPD</small></div></div></div>
+    <div class="col-md-3"><div class="card bg-info text-white"><div class="card-body text-center"><h4>{{ today_ipd }}</h4><small>Current Admissions</small></div></div></div>
+    <div class="col-md-3"><div class="card bg-success text-white"><div class="card-body text-center"><h4>{{ month_opd }}</h4><small>Monthly OPD</small></div></div></div>
+    <div class="col-md-3"><div class="card bg-warning text-white"><div class="card-body text-center"><h4>{{ month_revenue|floatformat:0 }}</h4><small>Monthly Revenue (SDG)</small></div></div></div>
+</div>
+<div class="mt-3"><a href="{% url 'daily_report' %}" class="btn btn-outline-primary">Daily Report</a> <a href="{% url 'monthly_report' %}" class="btn btn-outline-info">Monthly Report</a></div>
+{% endblock %}

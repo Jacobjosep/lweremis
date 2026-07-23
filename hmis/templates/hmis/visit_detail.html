@@ -1,0 +1,93 @@
+{% extends 'hmis/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-clipboard"></i> Visit Details</h2>
+    <div>
+        <a href="{% url 'visit_pdf' visit.pk %}" class="btn btn-outline-secondary"><i class="bi bi-file-pdf"></i> PDF</a>
+        {% if not visit.is_referred %}
+        <a href="{% url 'referral_out' visit.pk %}" class="btn btn-warning"><i class="bi bi-send"></i> Refer Out</a>
+        {% endif %}
+        {% if not admission and not visit.is_discharged %}
+        <a href="{% url 'admit_patient' visit.pk %}" class="btn btn-info"><i class="bi bi-hospital"></i> Admit</a>
+        {% endif %}
+        {% if not visit.is_discharged and admission %}
+        <a href="{% url 'discharge_patient' visit.pk %}" class="btn btn-success"><i class="bi bi-check-circle"></i> Discharge</a>
+        {% endif %}
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow mb-3">
+            <div class="card-header bg-info text-white"><strong>Patient and Visit Info</strong></div>
+            <div class="card-body">
+                <p><strong>Patient:</strong> <a href="{% url 'patient_detail' visit.patient.pk %}">{{ visit.patient.full_name }}</a></p>
+                <p><strong>Patient ID:</strong> {{ visit.patient.patient_id }}</p>
+                <p><strong>Date:</strong> {{ visit.visit_date|date:"Y-m-d H:i" }}</p>
+                <p><strong>Type:</strong> <span class="badge bg-primary">{{ visit.get_visit_type_display }}</span></p>
+                <p><strong>Department:</strong> {{ visit.department.name|default:"N/A" }}</p>
+                <p><strong>Chief Complaint:</strong> {{ visit.chief_complaint }}</p>
+                <p><strong>Diagnosis:</strong> {{ visit.diagnosis|default:"Pending" }}</p>
+                <p><strong>Treatment Plan:</strong> {{ visit.treatment_plan|default:"N/A" }}</p>
+                {% if visit.is_referred %}
+                <div class="alert alert-warning"><strong>Referred to:</strong> {{ visit.referred_to }}</div>
+                {% endif %}
+                {% if admission %}
+                <div class="alert alert-info"><strong>Admitted:</strong> {{ admission.ward }} Bed {{ admission.bed_number }}</div>
+                {% endif %}
+                {% if visit.is_discharged %}
+                <div class="alert alert-success"><strong>Discharged:</strong> {{ visit.discharge_date|date:"Y-m-d H:i" }}</div>
+                {% endif %}
+            </div>
+        </div>
+        {% if invoice %}
+        <div class="card shadow mb-3">
+            <div class="card-header bg-dark text-white"><strong>Billing</strong></div>
+            <div class="card-body">
+                <p><strong>Invoice:</strong> {{ invoice.invoice_number }}</p>
+                <p><strong>Total:</strong> {{ invoice.total }} SDG</p>
+                <p><strong>Paid:</strong> {{ invoice.amount_paid }} SDG</p>
+                <p><strong>Balance:</strong> {{ invoice.balance }} SDG</p>
+                <a href="{% url 'invoice_detail' invoice.pk %}" class="btn btn-sm btn-outline-dark">View Invoice</a>
+            </div>
+        </div>
+        {% else %}
+        <a href="{% url 'invoice_create' visit.pk %}" class="btn btn-outline-dark btn-sm mb-3">Create Invoice</a>
+        {% endif %}
+    </div>
+    <div class="col-md-6">
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#vitals">Vitals</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#dispensing">Dispensed</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#lab">Lab Tests</button></li>
+        </ul>
+        <div class="tab-content border border-top-0 p-3 bg-white">
+            <div class="tab-pane fade show active" id="vitals">
+                <a href="{% url 'vitals_create' visit.pk %}" class="btn btn-sm btn-outline-success mb-2">Record Vitals</a>
+                {% for v in vitals %}
+                <div class="border p-2 mb-1 rounded">
+                    <small class="text-muted">{{ v.recorded_at|date:"Y-m-d H:i" }}</small><br>
+                    Temp: {{ v.temperature|default:"-" }} C | HR: {{ v.heart_rate|default:"-" }} | BP: {{ v.systolic_bp|default:"-" }}/{{ v.diastolic_bp|default:"-" }} | SpO2: {{ v.oxygen_saturation|default:"-" }} percent
+                </div>
+                {% empty %}<p class="text-muted">No vitals recorded.</p>{% endfor %}
+            </div>
+            <div class="tab-pane fade" id="dispensing">
+                <a href="{% url 'dispensing_create' %}" class="btn btn-sm btn-outline-success mb-2">Dispense Medication</a>
+                {% for d in dispensings %}
+                <div class="border p-2 mb-1 rounded">
+                    <strong>{{ d.dispensing_id }}</strong> - {{ d.dispensed_date|date:"Y-m-d H:i" }} | Total: {{ d.total_amount }} SDG
+                </div>
+                {% empty %}<p class="text-muted">No medications dispensed.</p>{% endfor %}
+            </div>
+            <div class="tab-pane fade" id="lab">
+                <a href="{% url 'lab_test_create' visit.pk %}" class="btn btn-sm btn-outline-success mb-2">Order Lab Test</a>
+                {% for test in lab_tests %}
+                <div class="border p-2 mb-1 rounded">
+                    <strong>{{ test.test_name }}</strong> - {{ test.get_status_display }}
+                    {% if test.result %}<br><small>Result: {{ test.result }}</small>{% endif %}
+                </div>
+                {% empty %}<p class="text-muted">No lab tests ordered.</p>{% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

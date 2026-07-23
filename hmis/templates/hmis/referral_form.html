@@ -1,0 +1,29 @@
+{% extends 'hmis/base.html' %}
+{% block content %}
+<h2><i class="bi bi-send"></i> Refer Patient Out</h2>
+<div class="card shadow">
+    <div class="card-body">
+        <p><strong>Patient:</strong> {{ visit.patient }}</p>
+        <p><strong>Current Diagnosis:</strong> {{ visit.diagnosis|default:"Pending" }}</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">Refer To</label>
+                <select name="referred_to" class="form-control" required>
+                    <option value="">-- Select Facility --</option>
+                    <option value="Mother of Mercy Hospital, Kauda">Mother of Mercy Hospital, Kauda</option>
+                    <option value="Khartoum Teaching Hospital">Khartoum Teaching Hospital</option>
+                    <option value="El Obeid Hospital">El Obeid Hospital</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Reason for Referral</label>
+                <textarea name="reason" class="form-control" rows="3" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-warning"><i class="bi bi-send"></i> Refer Patient</button>
+            <a href="{% url 'visit_detail' visit.pk %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'hmis/base.html' %}
+{% block content %}
+<h2><i class="bi bi-receipt"></i> Dispensing Record</h2>
+<div class="card shadow">
+    <div class="card-body">
+        <p><strong>ID:</strong> {{ dispensing.dispensing_id }}</p>
+        <p><strong>Patient:</strong> {{ dispensing.patient.full_name }}</p>
+        <p><strong>Date:</strong> {{ dispensing.dispensed_date }}</p>
+        <p><strong>Type:</strong> {{ dispensing.get_dispensing_type_display }}</p>
+        <p><strong>Total:</strong> {{ dispensing.total_amount }} SDG</p>
+    </div>
+</div>
+{% endblock %}

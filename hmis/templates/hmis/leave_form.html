@@ -1,0 +1,71 @@
+{% extends 'hmis/base.html' %}
+{% block content %}
+<h2><i class="bi bi-calendar-minus"></i> Apply for Leave</h2>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <strong><i class="bi bi-person-badge"></i> Applicant: {{ staff.full_name }}</strong>
+            </div>
+            <div class="card-body">
+                <p><strong>Staff ID:</strong> {{ staff.staff_id }}</p>
+                <p><strong>Department:</strong> {{ staff.department.name|default:"N/A" }}</p>
+                <p><strong>Role:</strong> {{ staff.get_role_display }}</p>
+                <p><strong>Date Joined:</strong> {{ staff.date_joined }}</p>
+                <hr>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Leave Type</label>
+                        <select name="leave_type" class="form-control" required>
+                            <option value="">-- Select Leave Type --</option>
+                            <option value="annual">Annual Leave</option>
+                            <option value="sick">Sick Leave</option>
+                            <option value="maternity">Maternity Leave</option>
+                            <option value="paternity">Paternity Leave</option>
+                            <option value="unpaid">Unpaid Leave</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Start Date</label>
+                            <input type="date" name="start_date" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">End Date</label>
+                            <input type="date" name="end_date" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Reason for Leave</label>
+                        <textarea name="reason" class="form-control" rows="4" required placeholder="Please explain the reason for your leave request..."></textarea>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-send"></i> Submit Application</button>
+                        <a href="{% url 'leave_list' %}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white"><strong>Leave Policy</strong></div>
+            <div class="card-body">
+                <ul>
+                    <li><strong>Annual Leave:</strong> 30 days per year</li>
+                    <li><strong>Sick Leave:</strong> Up to 15 days (medical certificate required for 3+ days)</li>
+                    <li><strong>Maternity Leave:</strong> 90 days</li>
+                    <li><strong>Paternity Leave:</strong> 5 days</li>
+                    <li><strong>Unpaid Leave:</strong> Subject to management approval</li>
+                </ul>
+                <div class="alert alert-warning">
+                    <i class="bi bi-info-circle"></i> All leave requests must be submitted at least 7 days in advance, except for emergency/sick leave.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

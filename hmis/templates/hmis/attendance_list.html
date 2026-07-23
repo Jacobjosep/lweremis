@@ -1,0 +1,81 @@
+{% extends 'hmis/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-calendar-check"></i> Staff Attendance</h2>
+    <div>
+        <a href="{% url 'attendance_mark' %}" class="btn btn-success"><i class="bi bi-pencil-square"></i> Mark Attendance</a>
+    </div>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header bg-white">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-auto">
+                <label class="form-label mb-0">Select Date:</label>
+            </div>
+            <div class="col-auto">
+                <input type="date" name="date" class="form-control" value="{{ date|date:'Y-m-d' }}" onchange="this.form.submit()">
+            </div>
+            <div class="col-auto">
+                <a href="{% url 'attendance_list' %}" class="btn btn-outline-secondary">Today</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-success text-white shadow"><div class="card-body text-center"><h3>{{ present_count }}</h3><small>Present</small></div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-danger text-white shadow"><div class="card-body text-center"><h3>{{ absent_count }}</h3><small>Absent</small></div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-warning text-white shadow"><div class="card-body text-center"><h3>{{ late_count }}</h3><small>Late</small></div></div>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-header bg-white">
+        <strong>Attendance for {{ date|date:"l, d F Y" }}</strong>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-striped table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Staff ID</th>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Time In</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for a in attendance %}
+            <tr>
+                <td><code>{{ a.staff.staff_id }}</code></td>
+                <td>{{ a.staff.full_name }}</td>
+                <td>{{ a.staff.get_role_display }}</td>
+                <td>{{ a.staff.department.name|default:"-" }}</td>
+                <td>
+                    <span class="badge {% if a.status == 'present' %}bg-success{% elif a.status == 'absent' %}bg-danger{% elif a.status == 'late' %}bg-warning{% else %}bg-secondary{% endif %} fs-6">
+                        {{ a.get_status_display }}
+                    </span>
+                </td>
+                <td>{{ a.time_in|default:"-" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center text-muted py-4">
+                    <i class="bi bi-calendar-x" style="font-size: 2rem;"></i>
+                    <p class="mt-2">No attendance records for this date.</p>
+                    <a href="{% url 'attendance_mark' %}" class="btn btn-primary btn-sm">Mark Attendance Now</a>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
